@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "note auto-like token sync",
+  "version": "1.0.0",
+  "description": "note.com のクッキー(ログインセッション _note_session_v5 等)を15分ごとにWorkersへPOSTします",
+  "permissions": ["cookies", "alarms", "storage"],
+  "host_permissions": [
+    "https://note.com/*",
+    "https://*.workers.dev/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "options_page": "options.html",
+  "action": {
+    "default_title": "note auto-like 設定"
+  }
+}

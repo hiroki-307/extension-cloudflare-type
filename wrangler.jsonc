@@ -1,0 +1,59 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "note-auto-like",
+  "main": "src/index.ts",
+  // 2026-08-04 以降の compatibility_date では nodejs_compat はデフォルトで有効
+  // (@cloudflare/puppeteer に必要。compatibility_flags への記述は不要)
+  "compatibility_date": "2026-12-01",
+  "queues": {
+    "producers": [
+      {
+        // POST {url} を受け取り、このキューにジョブを積む
+        "binding": "LIKE_QUEUE",
+        "queue": "note-auto-like-queue"
+      }
+    ],
+    "consumers": [
+      {
+        // ジョブを受け取り Browser Rendering でいいねボタンを押す
+        "queue": "note-auto-like-queue",
+        // 同時実行を防ぐ: 一度に1つの consumer 呼び出し・1メッセージだけ処理する
+        "max_concurrency": 1,
+        "max_batch_size": 1,
+        "max_retries": 3,
+        // 再試行までの待機秒数
+        "retry_delay": 60,
+        // 再試行上限に達したメッセージの行き先 (存在しなければデプロイ時に自動作成される)
+        "dead_letter_queue": "note-auto-like-dlq"
+      }
+    ]
+  },
+  "kv_namespaces": [
+    {
+      // トークン / セッション / ジョブ状況の保存先
+      "binding": "KV",
+      "id": "REPLACE_WITH_KV_NAMESPACE_ID"
+    }
+  ],
+  // Cloudflare Browser Rendering (旧称。現 Browser Run)
+  // ローカル dev で Cloudflare 側のリモートブラウザを使いたい場合は "remote": true を追加
+  "browser": {
+    "binding": "BROWSER"
+  },
+  // ブラウザ自動化は CPU を使うため上限を引き上げる
+  "limits": {
+    "cpu_ms": 300000
+  },
+  "vars": {
+    // ログインに使う note のセッショントークンが入るクッキー名
+    // 注意: 要件にあった「note_glq_token」というクッキーは note.com に存在しない
+    // (調査: docs/note-api-research.md)。正しいセッションクッキーは _note_session_v5。
+    "NOTE_COOKIE_NAME": "_note_session_v5",
+    // いいね実行方法: "browser" (Browser Renderingでボタンを押す・デフォルト)
+    //              | "api" (非公開APIを直接呼ぶ・失敗時はブラウザへフォールバック)
+    "LIKE_METHOD": "browser"
+  },
+  "observability": {
+    "enabled": true
+  }
+}
