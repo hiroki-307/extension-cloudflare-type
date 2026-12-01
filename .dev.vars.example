@@ -1,0 +1,15 @@
+# このファイルを .dev.vars にコピーして編集してください (wrangler dev 用)。
+# 本番環境へは `wrangler secret put <名前>` で設定します。
+
+# 拡張機能からの /token POST を保護する共有シークレット (必須)
+EXTENSION_SECRET=change-me-extension-secret
+
+# POST /like を保護するAPIキー (設定した場合のみリクエストで必須になる)
+LIKE_API_KEY=
+
+# ログインに使う note のセッショントークンが入るクッキー名
+# (note_glq_token というクッキーは実在しない。正しくは _note_session_v5)
+NOTE_COOKIE_NAME=_note_session_v5
+
+# いいね実行方法: browser (デフォルト) | api (非公開API直接呼び出し)
+LIKE_METHOD=browser
